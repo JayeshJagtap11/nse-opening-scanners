@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Opening Scanners — Fast Execution Console</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1525;
+      --surface-2: #152036;
+      --border: #223252;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 13px;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .panel-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: #0b1220;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #182338;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    td.sym-col {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    tr:hover td {
+      background: rgba(59, 130, 246, 0.07);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+    }
+
+    .b-bull { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .b-bear { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .b-info { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .b-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+
+    .tv-btn {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tv-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .empty-state {
+      padding: 32px;
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>NSE Opening Scanners Console</h1>
+        <p>09:20:04 &amp; 09:25:04 IST Snapshots · Instant 5m TradingView Chart Execution</p>
+      </div>
+      <div class="status-bar">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="feedStatus">Demo Feed (awaiting latest_results.json)</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Bullish 9:15 → Bearish Pin 9:20</div>
+        <div class="kpi-val" id="kpi-bb">0</div>
+        <div class="kpi-hint">Sorted by combined Z-score</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Opening Pair + Conviction</div>
+        <div class="kpi-val" id="kpi-op">0</div>
+        <div class="kpi-hint">9:15 &amp; 9:20 directional alignment</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Volume Z-Score 9:15 (Red)</div>
+        <div class="kpi-val" id="kpi-vz">0</div>
+        <div class="kpi-hint">Confirmed high-volume red bars</div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="tabs">
+        <button class="tab active" data-tab="bull_bear_pin" onclick="switchTab('bull_bear_pin')">
+          Bull → Bear Pin <span class="tab-count" id="cnt-bb">0</span>
+        </button>
+        <button class="tab" data-tab="opening_pair" onclick="switchTab('opening_pair')">
+          Opening Pair <span class="tab-count" id="cnt-op">0</span>
+        </button>
+        <button class="tab" data-tab="volume_zscore" onclick="switchTab('volume_zscore')">
+          Volume Z 9:15 <span class="tab-count" id="cnt-vz">0</span>
+        </button>
+      </div>
+
+      <div class="actions">
+        <input id="searchBox" class="search-input" type="text" placeholder="Filter symbol (/ to focus)..." oninput="render()" />
+        <button class="btn" onclick="fetchResults()">Refresh Now</button>
+      </div>
+    </div>
+
+    <main class="panel">
+      <div class="panel-meta">
+        <span id="viewTitle">Bullish 9:15 → Bearish Pin Bar 9:20</span>
+        <span id="lastUpdated">Updated: Sample Preview</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Replace with raw GitHub URL once latest_results.json is pushed:
+    // e.g. "https://raw.githubusercontent.com/<USER>/<REPO>/main/latest_results.json"
+    const LIVE_JSON_URL = "./latest_results.json";
+
+    const DEMO_PAYLOAD = {
+      updated_at: "Sample Preview",
+      bull_bear_pin: [
+        { Rank: 1, Symbol: "DIXON", "Z 9:15": 3.41, "Z 9:20": 2.78, "Z Sum": 6.19, "915 Body %": 1.15, "920 Upper Wick/Range": 0.72, Source: "CANDLE_EXACT" },
+        { Rank: 2, Symbol: "PERSISTENT", "Z 9:15": 2.84, "Z 9:20": 2.09, "Z Sum": 4.93, "915 Body %": 0.82, "920 Upper Wick/Range": 0.66, Source: "CANDLE_EXACT" }
+      ],
+      opening_pair: [
+        { Conviction: "HIGH", Symbol: "RELIANCE", Bias: "BULLISH", "9:15 Z": 2.55, "9:20 Z": 3.05, "9:15 Body %": 0.56, "9:20 Body %": 0.48, "Comb Body %": 1.04 }
+      ],
+      volume_zscore: [
+        { Status: "CONFIRMED", Symbol: "SAIL", "Z-Score": 4.02, Candle: "RED", "Change %": -1.18, "Gap %": -0.35 }
+      ]
+    };
+
+    const SCHEMAS = {
+      bull_bear_pin: {
+        title: "Bullish 9:15 → Bearish Pin Bar 9:20",
+        cols: ["Rank", "Symbol", "Z 9:15", "Z 9:20", "Z Sum", "915 Body %", "920 Upper Wick/Range", "Source", "Chart"]
+      },
+      opening_pair: {
+        title: "Opening Pair + Conviction (09:15 & 09:20)",
+        cols: ["Conviction", "Symbol", "Bias", "9:15 Z", "9:20 Z", "9:15 Body %", "9:20 Body %", "Comb Body %", "Chart"]
+      },
+      volume_zscore: {
+        title: "Volume Z-Score 9:15 (Red)",
+        cols: ["Status", "Symbol", "Z-Score", "Candle", "Change %", "Gap %", "Chart"]
+      }
+    };
+
+    let activeTab = "bull_bear_pin";
+    let payload = DEMO_PAYLOAD;
+
+    function tvUrl(symbol) {
+      let s = String(symbol || "").trim().toUpperCase();
+      if (s.endsWith("-EQ")) s = s.slice(0, -3);
+      s = s.replace(/[&-]/g, "_");
+      return `https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(s)}&interval=5`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab").forEach((el) => {
+        el.classList.toggle("active", el.dataset.tab === tab);
+      });
+      render();
+    }
+
+    function syncCounts() {
+      const bb = (payload.bull_bear_pin || []).length;
+      const op = (payload.opening_pair || []).length;
+      const vz = (payload.volume_zscore || []).length;
+      document.getElementById("kpi-bb").textContent = bb;
+      document.getElementById("kpi-op").textContent = op;
+      document.getElementById("kpi-vz").textContent = vz;
+      document.getElementById("cnt-bb").textContent = bb;
+      document.getElementById("cnt-op").textContent = op;
+      document.getElementById("cnt-vz").textContent = vz;
+    }
+
+    function cellHtml(col, row) {
+      if (col === "Chart") {
+        const href = row.TradingView || tvUrl(row.Symbol);
+        return `<a class="tv-btn" href="${href}" target="_blank" rel="noopener noreferrer">Open Chart</a>`;
+      }
+      const v = row[col] ?? "";
+      if (col === "Symbol") return `<span class="sym-col">${v}</span>`;
+      if (col === "Bias") {
+        const bull = String(v).toUpperCase().includes("BULL");
+        return `<span class="badge ${bull ? "b-bull" : "b-bear"}">${v}</span>`;
+      }
+      if (col === "Status" || col === "Conviction") {
+        const u = String(v).toUpperCase();
+        const cls = u.includes("CONF") || u === "HIGH" ? "b-info" : "b-warn";
+        return `<span class="badge ${cls}">${v}</span>`;
+      }
+      return v;
+    }
+
+    function render() {
+      syncCounts();
+      const schema = SCHEMAS[activeTab];
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const rows = (payload[activeTab] || []).filter(
+        (r) => !q || String(r.Symbol || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("viewTitle").textContent = `${schema.title} (${rows.length})`;
+      document.getElementById("lastUpdated").textContent = `Updated: ${payload.updated_at || "N/A"}`;
+      document.getElementById("thead").innerHTML =
+        "<tr>" + schema.cols.map((c) => `<th>${c}</th>`).join("") + "</tr>";
+
+      const tbody = document.getElementById("tbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td class="empty-state" colspan="${schema.cols.length}">No matching setups for this scanner.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((row) => "<tr>" + schema.cols.map((c) => `<td>${cellHtml(c, row)}</td>`).join("") + "</tr>")
+        .join("");
+    }
+
+    async function fetchResults() {
+      try {
+        const sep = LIVE_JSON_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${LIVE_JSON_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        payload = data;
+        document.getElementById("feedStatus").textContent = "Live JSON Connected";
+        render();
+      } catch (_) {
+        // Remains on sample data until latest_results.json is available
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+        e.preventDefault();
+        document.getElementById("searchBox").focus();
+      }
+    });
+
+    render();
+    fetchResults();
+    setInterval(fetchResults, 10000);
+  </script>
+</body>
+</html>
