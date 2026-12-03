@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-03 21:58:41 IST",
-  "mode": "test",
+  "updated_at": "2026-12-03 22:46:09 IST",
+  "mode": "live",
   "bull_bear_pin": [
     {
       "Rank": 1,
@@ -101,6 +101,24 @@
       "Gap %": 0.0,
       "Note": "live volume only - candle requests kept failing until give-up time",
       "TradingView": "https://www.tradingview.com/chart/?symbol=NSE%3AICICIGI&interval=5"
+    },
+    {
+      "Status": "PRELIMINARY",
+      "Symbol": "IDEA",
+      "Time": "09:15",
+      "Level": "Red",
+      "Z-Score": 30.55,
+      "Volume": 533984742,
+      "Avg Volume": 4463340,
+      "Open": 11.73,
+      "High": 12.26,
+      "Low": 11.68,
+      "Close": 11.9,
+      "Candle": "Green",
+      "Change %": 1.45,
+      "Gap %": 0.77,
+      "Note": "live volume only - candle requests kept failing until give-up time",
+      "TradingView": "https://www.tradingview.com/chart/?symbol=NSE%3AIDEA&interval=5"
     },
     {
       "Status": "PRELIMINARY",
@@ -410,24 +428,6 @@
     },
     {
       "Status": "PRELIMINARY",
-      "Symbol": "BHARATFORG",
-      "Time": "09:15",
-      "Level": "Red",
-      "Z-Score": 27.43,
-      "Volume": 1452562,
-      "Avg Volume": 17393,
-      "Open": 1801.0,
-      "High": 1856.0,
-      "Low": 1799.0,
-      "Close": 1830.0,
-      "Candle": "Green",
-      "Change %": 1.61,
-      "Gap %": 0.47,
-      "Note": "live volume only - candle requests kept failing until give-up time",
-      "TradingView": "https://www.tradingview.com/chart/?symbol=NSE%3ABHARATFORG&interval=5"
-    },
-    {
-      "Status": "PRELIMINARY",
       "Symbol": "HINDUNILVR",
       "Time": "09:15",
       "Level": "Red",
@@ -443,6 +443,24 @@
       "Gap %": 0.27,
       "Note": "live volume only - candle requests kept failing until give-up time",
       "TradingView": "https://www.tradingview.com/chart/?symbol=NSE%3AHINDUNILVR&interval=5"
+    },
+    {
+      "Status": "PRELIMINARY",
+      "Symbol": "BHARATFORG",
+      "Time": "09:15",
+      "Level": "Red",
+      "Z-Score": 27.43,
+      "Volume": 1452562,
+      "Avg Volume": 17393,
+      "Open": 1801.0,
+      "High": 1856.0,
+      "Low": 1799.0,
+      "Close": 1830.0,
+      "Candle": "Green",
+      "Change %": 1.61,
+      "Gap %": 0.47,
+      "Note": "live volume only - candle requests kept failing until give-up time",
+      "TradingView": "https://www.tradingview.com/chart/?symbol=NSE%3ABHARATFORG&interval=5"
     },
     {
       "Status": "PRELIMINARY",
@@ -533,24 +551,6 @@
       "Gap %": -0.03,
       "Note": "live volume only - candle requests kept failing until give-up time",
       "TradingView": "https://www.tradingview.com/chart/?symbol=NSE%3AIOC&interval=5"
-    },
-    {
-      "Status": "PRELIMINARY",
-      "Symbol": "VEDL",
-      "Time": "09:15",
-      "Level": "Red",
-      "Z-Score": 25.92,
-      "Volume": 7614445,
-      "Avg Volume": 142021,
-      "Open": 241.04,
-      "High": 244.5,
-      "Low": 239.0,
-      "Close": 239.25,
-      "Candle": "Red",
-      "Change %": -0.74,
-      "Gap %": 0.9,
-      "Note": "live volume only - candle requests kept failing until give-up time",
-      "TradingView": "https://www.tradingview.com/chart/?symbol=NSE%3AVEDL&interval=5"
     },
     {
       "Status": "PRELIMINARY",
