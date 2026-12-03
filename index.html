@@ -3,23 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSE Opening Scanners — Fast Execution Console</title>
+  <title>NSE Opening Scanners — Vibrant Execution Console</title>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0e1525;
-      --surface-2: #152036;
-      --border: #223252;
+      --bg: #050814;
+      --bg-glow-1: rgba(56, 189, 248, 0.14);
+      --bg-glow-2: rgba(168, 85, 247, 0.14);
+      --bg-glow-3: rgba(16, 185, 129, 0.10);
+      --surface: rgba(13, 21, 41, 0.88);
+      --surface-2: rgba(21, 33, 64, 0.92);
+      --surface-3: rgba(30, 46, 86, 0.95);
+      --border: rgba(99, 132, 198, 0.24);
+      --border-strong: rgba(125, 211, 252, 0.42);
       --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
       --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -28,102 +33,165 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
       color: var(--text);
       font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 36%),
+        radial-gradient(circle at 86% 12%, var(--bg-glow-2), transparent 38%),
+        radial-gradient(circle at 50% 92%, var(--bg-glow-3), transparent 42%);
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
-      max-width: 1380px;
+    .shell {
+      max-width: 1500px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 20px 22px 42px;
     }
 
+    /* Top Header */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 26, 52, 0.94), rgba(11, 17, 34, 0.92));
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      margin-bottom: 16px;
     }
 
-    .brand h1 {
+    .brand-title {
       margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 45%, #c084fc 85%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .brand p {
+    .brand-sub {
       margin: 4px 0 0;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
-    .status-bar {
+    .top-actions {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .status-pill {
+    .status-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      background: rgba(16, 185, 129, 0.12);
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
       color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.14);
     }
 
-    .status-dot {
+    .status-badge.demo {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
+    }
+
+    .pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--success);
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
     }
 
+    /* Colorful KPI Cards */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .kpi-card {
+      position: relative;
+      overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 14px;
       padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .kpi-label {
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--kpi-grad, linear-gradient(90deg, #38bdf8, #a855f7));
+    }
+
+    .kpi-card:nth-child(1) { --kpi-grad: linear-gradient(90deg, #38bdf8, #818cf8, #e879f9); }
+    .kpi-card:nth-child(2) { --kpi-grad: linear-gradient(90deg, #f43f5e, #fb923c); }
+    .kpi-card:nth-child(3) { --kpi-grad: linear-gradient(90deg, #10b981, #38bdf8); }
+    .kpi-card:nth-child(4) { --kpi-grad: linear-gradient(90deg, #a855f7, #ec4899); }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.55);
+    }
+
+    .kpi-card.active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4), 0 12px 26px rgba(14, 165, 233, 0.18);
+    }
+
+    .kpi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 12px;
-      color: var(--text-muted);
+      font-weight: 600;
+      color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .kpi-val {
-      font-size: 26px;
-      font-weight: 700;
+    .kpi-tag {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: #e2e8f0;
+    }
+
+    .kpi-value {
       font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
     }
 
-    .kpi-hint {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
+    .kpi-foot {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
+    /* Controls */
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -136,357 +204,749 @@
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .tab {
+    .tab-btn {
       background: var(--surface);
-      color: var(--text-muted);
+      color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      transition: all 0.15s ease;
     }
 
-    .tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
+    .tab-btn:hover {
       color: #fff;
+      border-color: var(--border-strong);
     }
 
-    .tab-count {
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    .tab-pill {
       font-family: var(--font-mono);
       font-size: 11px;
-      padding: 2px 7px;
+      padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
     }
 
-    .actions {
+    .filter-group {
       display: flex;
-      gap: 8px;
       flex-wrap: wrap;
       align-items: center;
+      gap: 8px;
     }
 
-    .search-input {
+    .input-search {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 9px 12px;
-      font-size: 13px;
-      min-width: 220px;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      min-width: 205px;
       outline: none;
     }
 
-    .search-input:focus {
-      border-color: var(--primary);
+    .input-search:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
     }
 
-    .btn {
-      background: var(--surface-2);
-      color: var(--text);
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      color: #cbd5e1;
       cursor: pointer;
+      user-select: none;
     }
 
-    .btn:hover {
-      border-color: var(--primary);
+    .btn-action {
+      background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+    }
+
+    /* Main Workspace */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .grid-main { grid-template-columns: 1fr; }
     }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: 14px;
       overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
 
-    .panel-meta {
+    .panel-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      padding: 10px 16px;
-      background: var(--surface-2);
+      padding: 10px 15px;
+      background: linear-gradient(90deg, rgba(30, 46, 86, 0.85), rgba(20, 31, 60, 0.85));
       border-bottom: 1px solid var(--border);
       font-size: 12px;
-      color: var(--text-muted);
+      color: #cbd5e1;
     }
 
-    .table-scroll {
-      overflow-x: auto;
-    }
+    .table-scroll { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
       font-variant-numeric: tabular-nums;
     }
 
     th {
       text-align: left;
-      padding: 10px 14px;
-      font-size: 11px;
+      padding: 10px 12px;
+      font-size: 10.5px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: rgba(8, 13, 27, 0.95);
       border-bottom: 1px solid var(--border);
-      background: #0b1220;
       white-space: nowrap;
     }
 
     td {
-      padding: 10px 14px;
-      border-bottom: 1px solid #182338;
-      white-space: nowrap;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(51, 78, 128, 0.22);
       font-family: var(--font-mono);
       font-size: 12.5px;
+      white-space: nowrap;
     }
 
-    td.sym-col {
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:hover td {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    tbody tr.selected td {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), rgba(168, 85, 247, 0.14));
+    }
+
+    .sym-name {
       font-family: var(--font-sans);
-      font-weight: 700;
+      font-weight: 800;
       font-size: 13px;
-      color: #fff;
+      color: #ffffff;
     }
 
-    tr:hover td {
-      background: rgba(59, 130, 246, 0.07);
+    .confluence-pill {
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 800;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.28), rgba(236, 72, 153, 0.28));
+      color: #f5d0fe;
+      border: 1px solid rgba(232, 121, 249, 0.45);
+      vertical-align: middle;
     }
 
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       padding: 3px 8px;
-      border-radius: var(--radius-sm);
+      border-radius: 6px;
+      font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 700;
-      font-family: var(--font-sans);
     }
 
-    .b-bull { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .b-bear { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
-    .b-info { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
-    .b-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .b-bull { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-bear { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .b-high { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.38); }
+    .b-med  { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.38); }
+    .b-low  { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-mod  { background: var(--surface-3); color: #e2e8f0; border: 1px solid var(--border); }
+
+    .score-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .pos { color: #34d399; font-weight: 700; }
+    .neg { color: #fb7185; font-weight: 700; }
+
+    .tv-group {
+      display: inline-flex;
+      gap: 5px;
+    }
 
     .tv-btn {
       display: inline-block;
-      padding: 5px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--primary);
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
       color: #fff;
       text-decoration: none;
       font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .tv-btn:hover { filter: brightness(1.12); }
+
+    .tv-btn.alt {
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+    }
+
+    /* Inspector */
+    .inspector { padding: 15px; }
+
+    .insp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .insp-symbol {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .insp-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .score-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(168, 85, 247, 0.22));
+      border: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+    }
+
+    .score-banner-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #cbd5e1;
+    }
+
+    .score-banner-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kv-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .kv-key {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .kv-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .insp-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .insp-btns a {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
       font-size: 12px;
-      font-weight: 600;
     }
 
-    .tv-btn:hover {
-      background: var(--primary-hover);
-    }
-
-    .empty-state {
+    .empty-msg {
       padding: 32px;
       text-align: center;
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 14px;
+      color: var(--muted);
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="shell">
     <header class="topbar">
-      <div class="brand">
-        <h1>NSE Opening Scanners Console</h1>
-        <p>09:20:04 &amp; 09:25:04 IST Snapshots · Instant 5m TradingView Chart Execution</p>
+      <div>
+        <h1 class="brand-title">NSE Opening Scanners — Trade Execution Console</h1>
+        <p class="brand-sub">09:20:04 &amp; 09:25:04 IST Snapshots · Conviction Score (0–99), Z-Scores &amp; Instant TradingView Charts</p>
       </div>
-      <div class="status-bar">
-        <div class="status-pill">
-          <span class="status-dot"></span>
-          <span id="feedStatus">Demo Feed (awaiting latest_results.json)</span>
+      <div class="top-actions">
+        <button class="btn-action" id="copyWatchlistBtn" onclick="copyWatchlist()">Copy TV Watchlist</button>
+        <div class="status-badge demo" id="statusBadge">
+          <span class="pulse-dot"></span>
+          <span id="statusText">Preview Mode (Awaiting latest_results.json)</span>
         </div>
       </div>
     </header>
 
     <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Bullish 9:15 → Bearish Pin 9:20</div>
-        <div class="kpi-val" id="kpi-bb">0</div>
-        <div class="kpi-hint">Sorted by combined Z-score</div>
+      <div class="kpi-card active" id="card-all" onclick="selectTab('all')">
+        <div class="kpi-head"><span>All Setups</span><span class="kpi-tag">Unified</span></div>
+        <div class="kpi-value" id="kpi-all">0</div>
+        <div class="kpi-foot">All 3 scanners combined</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Opening Pair + Conviction</div>
-        <div class="kpi-val" id="kpi-op">0</div>
-        <div class="kpi-hint">9:15 &amp; 9:20 directional alignment</div>
+      <div class="kpi-card" id="card-bull_bear_pin" onclick="selectTab('bull_bear_pin')">
+        <div class="kpi-head"><span>Bull 9:15 → Bear Pin</span><span class="kpi-tag">Reversal</span></div>
+        <div class="kpi-value" id="kpi-bb">0</div>
+        <div class="kpi-foot">Bearish rejection wick setups</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Volume Z-Score 9:15 (Red)</div>
-        <div class="kpi-val" id="kpi-vz">0</div>
-        <div class="kpi-hint">Confirmed high-volume red bars</div>
+      <div class="kpi-card" id="card-opening_pair" onclick="selectTab('opening_pair')">
+        <div class="kpi-head"><span>Opening Pair</span><span class="kpi-tag">Conviction</span></div>
+        <div class="kpi-value" id="kpi-op">0</div>
+        <div class="kpi-foot">09:15 + 09:20 directional pair</div>
+      </div>
+      <div class="kpi-card" id="card-volume_zscore" onclick="selectTab('volume_zscore')">
+        <div class="kpi-head"><span>Volume Z 9:15</span><span class="kpi-tag">Red Bar</span></div>
+        <div class="kpi-value" id="kpi-vz">0</div>
+        <div class="kpi-foot">High-volume red opening bars</div>
       </div>
     </section>
 
     <div class="controls">
       <div class="tabs">
-        <button class="tab active" data-tab="bull_bear_pin" onclick="switchTab('bull_bear_pin')">
-          Bull → Bear Pin <span class="tab-count" id="cnt-bb">0</span>
+        <button class="tab-btn active" data-tab="all" onclick="selectTab('all')">
+          All Setups <span class="tab-pill" id="pill-all">0</span>
         </button>
-        <button class="tab" data-tab="opening_pair" onclick="switchTab('opening_pair')">
-          Opening Pair <span class="tab-count" id="cnt-op">0</span>
+        <button class="tab-btn" data-tab="bull_bear_pin" onclick="selectTab('bull_bear_pin')">
+          Bull → Bear Pin <span class="tab-pill" id="pill-bb">0</span>
         </button>
-        <button class="tab" data-tab="volume_zscore" onclick="switchTab('volume_zscore')">
-          Volume Z 9:15 <span class="tab-count" id="cnt-vz">0</span>
+        <button class="tab-btn" data-tab="opening_pair" onclick="selectTab('opening_pair')">
+          Opening Pair <span class="tab-pill" id="pill-op">0</span>
+        </button>
+        <button class="tab-btn" data-tab="volume_zscore" onclick="selectTab('volume_zscore')">
+          Volume Z 9:15 <span class="tab-pill" id="pill-vz">0</span>
         </button>
       </div>
 
-      <div class="actions">
-        <input id="searchBox" class="search-input" type="text" placeholder="Filter symbol (/ to focus)..." oninput="render()" />
-        <button class="btn" onclick="fetchResults()">Refresh Now</button>
+      <div class="filter-group">
+        <input id="searchBox" class="input-search" type="text" placeholder="Filter symbol (/ to focus)..." oninput="render()" />
+        <label class="chk-pill">
+          <input id="exactOnlyChk" type="checkbox" onchange="render()" />
+          Exact / Confirmed Only
+        </label>
+        <button class="btn-action" onclick="fetchLatest()">Refresh Now</button>
       </div>
     </div>
 
-    <main class="panel">
-      <div class="panel-meta">
-        <span id="viewTitle">Bullish 9:15 → Bearish Pin Bar 9:20</span>
-        <span id="lastUpdated">Updated: Sample Preview</span>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead id="thead"></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-    </main>
+    <div class="grid-main">
+      <section class="panel">
+        <div class="panel-header">
+          <span id="tableHeading">All Qualified Setups</span>
+          <span id="updatedStamp">Updated: Preview</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel inspector" id="inspectorPanel">
+        <div class="empty-msg">Click any row to inspect conviction score and scanner details.</div>
+      </aside>
+    </div>
   </div>
 
   <script>
-    // Replace with raw GitHub URL once latest_results.json is pushed:
-    // e.g. "https://raw.githubusercontent.com/<USER>/<REPO>/main/latest_results.json"
+    // Replace with your raw GitHub URL once latest_results.json is pushed:
+    // e.g. "https://raw.githubusercontent.com/<YOUR_GITHUB_USER>/<YOUR_REPO>/main/latest_results.json"
 const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-opening-scanners/main/latest_results.json";
-    const DEMO_PAYLOAD = {
-      updated_at: "Sample Preview",
+    const SAMPLE_PAYLOAD = {
+      updated_at: "2026-12-01 09:26:15 IST (Preview)",
       bull_bear_pin: [
-        { Rank: 1, Symbol: "DIXON", "Z 9:15": 3.41, "Z 9:20": 2.78, "Z Sum": 6.19, "915 Body %": 1.15, "920 Upper Wick/Range": 0.72, Source: "CANDLE_EXACT" },
-        { Rank: 2, Symbol: "PERSISTENT", "Z 9:15": 2.84, "Z 9:20": 2.09, "Z Sum": 4.93, "915 Body %": 0.82, "920 Upper Wick/Range": 0.66, Source: "CANDLE_EXACT" }
+        { Rank: 1, Symbol: "DIXON", Company: "Dixon Technologies", "Z 9:15": 3.42, "Z 9:20": 2.85, "Z Sum": 6.27, "915 Body %": 1.18, "920 Upper Wick/Range": 0.74, Source: "CANDLE_EXACT" },
+        { Rank: 2, Symbol: "PERSISTENT", Company: "Persistent Systems", "Z 9:15": 2.91, "Z 9:20": 2.14, "Z Sum": 5.05, "915 Body %": 0.86, "920 Upper Wick/Range": 0.68, Source: "CANDLE_EXACT" }
       ],
       opening_pair: [
-        { Conviction: "HIGH", Symbol: "RELIANCE", Bias: "BULLISH", "9:15 Z": 2.55, "9:20 Z": 3.05, "9:15 Body %": 0.56, "9:20 Body %": 0.48, "Comb Body %": 1.04 }
+        { Conviction: "HIGH", Symbol: "DIXON", Bias: "BULLISH", "9:15 Z": 3.42, "9:20 Z": 2.85, "9:15 Body %": 1.18, "9:20 Body %": 0.42, "Comb Body %": 1.60, Source: "SNAPSHOT_FULL" },
+        { Conviction: "MEDIUM", Symbol: "TCS", Bias: "BEARISH", "9:15 Z": 2.15, "9:20 Z": 2.40, "9:15 Body %": -0.44, "9:20 Body %": -0.52, "Comb Body %": -0.96, Source: "SNAPSHOT_FULL" }
       ],
       volume_zscore: [
-        { Status: "CONFIRMED", Symbol: "SAIL", "Z-Score": 4.02, Candle: "RED", "Change %": -1.18, "Gap %": -0.35 }
+        { Status: "CONFIRMED", Symbol: "SAIL", "Z-Score": 4.18, Candle: "RED", "Change %": -1.25, "Gap %": -0.40 },
+        { Status: "PRELIMINARY", Symbol: "IDFCFIRSTB", "Z-Score": 3.55, Candle: "RED", "Change %": -0.92, "Gap %": -0.15 }
       ]
     };
 
-    const SCHEMAS = {
-      bull_bear_pin: {
-        title: "Bullish 9:15 → Bearish Pin Bar 9:20",
-        cols: ["Rank", "Symbol", "Z 9:15", "Z 9:20", "Z Sum", "915 Body %", "920 Upper Wick/Range", "Source", "Chart"]
-      },
-      opening_pair: {
-        title: "Opening Pair + Conviction (09:15 & 09:20)",
-        cols: ["Conviction", "Symbol", "Bias", "9:15 Z", "9:20 Z", "9:15 Body %", "9:20 Body %", "Comb Body %", "Chart"]
-      },
-      volume_zscore: {
-        title: "Volume Z-Score 9:15 (Red)",
-        cols: ["Status", "Symbol", "Z-Score", "Candle", "Change %", "Gap %", "Chart"]
-      }
+    const COLUMNS_BY_TAB = {
+      all: ["Scanner", "Symbol", "Conviction", "Bias / Candle", "Primary Z", "Secondary Metric", "Source", "Charts"],
+      bull_bear_pin: ["Rank", "Symbol", "Conviction", "Z 9:15", "Z 9:20", "Z Sum", "915 Body %", "920 Upper Wick/Range", "Source", "Charts"],
+      opening_pair: ["Symbol", "Conviction", "Bias", "9:20 Z", "9:15 Z", "9:20 Body %", "9:15 Body %", "Comb Body %", "Charts"],
+      volume_zscore: ["Symbol", "Conviction", "Status", "Z-Score", "Candle", "Change %", "Gap %", "Charts"]
     };
 
-    let activeTab = "bull_bear_pin";
-    let payload = DEMO_PAYLOAD;
+    const TITLES_BY_TAB = {
+      all: "All Qualified Setups (Combined Across Scanners)",
+      bull_bear_pin: "Bullish 9:15 → Bearish Pin Bar 9:20",
+      opening_pair: "Opening Pair + Conviction (09:15 & 09:20)",
+      volume_zscore: "Volume Z-Score 9:15 (Red Candles)"
+    };
 
-    function tvUrl(symbol) {
-      let s = String(symbol || "").trim().toUpperCase();
-      if (s.endsWith("-EQ")) s = s.slice(0, -3);
-      s = s.replace(/[&-]/g, "_");
-      return `https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(s)}&interval=5`;
+    let state = {
+      tab: "all",
+      data: SAMPLE_PAYLOAD,
+      selected: null
+    };
+
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, n));
     }
 
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll(".tab").forEach((el) => {
-        el.classList.toggle("active", el.dataset.tab === tab);
+    function tvLink(symbol, interval = "5") {
+      let clean = String(symbol || "").trim().toUpperCase();
+      if (clean.endsWith("-EQ")) clean = clean.slice(0, -3);
+      const tvSym = clean.replace(/[&-]/g, "_");
+      return `https://www.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(tvSym)}&interval=${interval}`;
+    }
+
+    function isExact(row) {
+      const s = `${row.Source || ""} ${row.Status || ""}`.toUpperCase();
+      if (!s.trim()) return true;
+      return !s.includes("APPROX") && !s.includes("PRELIM");
+    }
+
+    function computeConviction(scannerKey, row) {
+      let score = 50;
+      if (scannerKey === "opening_pair") {
+        const tier = String(row.Conviction || "MEDIUM").toUpperCase();
+        const base = tier === "HIGH" ? 80 : tier === "MEDIUM" ? 62 : 42;
+        const z20 = Math.max(0, Number(row["9:20 Z"] ?? 0));
+        const bodyAbs = Math.abs(Number(row["Comb Body %"] ?? 0));
+        score = clamp(Math.round(base + z20 * 3 + bodyAbs * 4), 10, 99);
+      } else if (scannerKey === "bull_bear_pin") {
+        const zSum = Math.max(0, Number(row["Z Sum"] ?? 0));
+        const wick = Math.max(0, Number(row["920 Upper Wick/Range"] ?? 0));
+        const exact = isExact(row);
+        score = clamp(Math.round(zSum * 10 + wick * 25 + (exact ? 8 : -12)), 10, 99);
+      } else if (scannerKey === "volume_zscore") {
+        const z = Math.max(0, Number(row["Z-Score"] ?? 0));
+        const conf = String(row.Status || "").toUpperCase().includes("CONF");
+        score = clamp(Math.round(z * 18 + (conf ? 12 : -8)), 10, 99);
+      }
+      const tier = score >= 75 ? "HIGH" : score >= 55 ? "MEDIUM" : "LOW";
+      return { score, tier };
+    }
+
+    function enrichRow(scannerKey, row) {
+      const c = computeConviction(scannerKey, row);
+      return {
+        ...row,
+        _scannerKey: scannerKey,
+        ConvictionTier: c.tier,
+        ConvictionScore: c.score,
+        Conviction: `${c.tier} (${c.score})`
+      };
+    }
+
+    function getRowsForTab(tabKey) {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const exactOnly = document.getElementById("exactOnlyChk").checked;
+
+      let list = [];
+      if (tabKey === "all") {
+        for (const r of (state.data.bull_bear_pin || [])) {
+          const e = enrichRow("bull_bear_pin", r);
+          list.push({
+            ...e,
+            Scanner: "Bull → Bear Pin",
+            "Bias / Candle": "BEARISH PIN",
+            "Primary Z": r["Z Sum"] ?? r["Z 9:20"] ?? "",
+            "Secondary Metric": `Wick ${r["920 Upper Wick/Range"] ?? "-"}`,
+            Source: r.Source || "CANDLE_EXACT"
+          });
+        }
+        for (const r of (state.data.opening_pair || [])) {
+          const e = enrichRow("opening_pair", r);
+          list.push({
+            ...e,
+            Scanner: "Opening Pair",
+            "Bias / Candle": r.Bias || "PAIR",
+            "Primary Z": r["9:20 Z"] ?? "",
+            "Secondary Metric": `Body ${r["Comb Body %"] ?? "-"}%`,
+            Source: r.Source || "SNAPSHOT_FULL"
+          });
+        }
+        for (const r of (state.data.volume_zscore || [])) {
+          const e = enrichRow("volume_zscore", r);
+          list.push({
+            ...e,
+            Scanner: "Volume Z 9:15",
+            "Bias / Candle": r.Candle || "RED",
+            "Primary Z": r["Z-Score"] ?? "",
+            "Secondary Metric": `Chg ${r["Change %"] ?? "-"}%`,
+            Source: r.Status || "CONFIRMED"
+          });
+        }
+      } else {
+        list = (state.data[tabKey] || []).map((r) => enrichRow(tabKey, r));
+      }
+
+      return list.filter((r) => {
+        if (exactOnly && !isExact(r)) return false;
+        if (q && !String(r.Symbol || "").toLowerCase().includes(q)) return false;
+        return true;
       });
+    }
+
+    function getConfluenceMap() {
+      const map = {};
+      for (const k of ["bull_bear_pin", "opening_pair", "volume_zscore"]) {
+        const seen = new Set();
+        for (const r of (state.data[k] || [])) {
+          const sym = String(r.Symbol || "").trim().toUpperCase();
+          if (sym && !seen.has(sym)) {
+            seen.add(sym);
+            map[sym] = (map[sym] || 0) + 1;
+          }
+        }
+      }
+      return map;
+    }
+
+    function selectTab(tabKey) {
+      state.tab = tabKey;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabKey));
+      document.querySelectorAll(".kpi-card").forEach((c) => c.classList.remove("active"));
+      const card = document.getElementById("card-" + tabKey);
+      if (card) card.classList.add("active");
       render();
     }
 
-    function syncCounts() {
-      const bb = (payload.bull_bear_pin || []).length;
-      const op = (payload.opening_pair || []).length;
-      const vz = (payload.volume_zscore || []).length;
-      document.getElementById("kpi-bb").textContent = bb;
-      document.getElementById("kpi-op").textContent = op;
-      document.getElementById("kpi-vz").textContent = vz;
-      document.getElementById("cnt-bb").textContent = bb;
-      document.getElementById("cnt-op").textContent = op;
-      document.getElementById("cnt-vz").textContent = vz;
+    function convictionBadge(row) {
+      const tier = row.ConvictionTier || "MEDIUM";
+      const score = row.ConvictionScore ?? 50;
+      const cls = tier === "HIGH" ? "b-high" : tier === "MEDIUM" ? "b-med" : "b-low";
+      return `<span class="badge ${cls}">${tier} <span class="score-num">${score}</span></span>`;
     }
 
-    function cellHtml(col, row) {
-      if (col === "Chart") {
-        const href = row.TradingView || tvUrl(row.Symbol);
-        return `<a class="tv-btn" href="${href}" target="_blank" rel="noopener noreferrer">Open Chart</a>`;
+    function renderCell(col, row, confMap) {
+      if (col === "Charts") {
+        const u5 = row.TradingView || tvLink(row.Symbol, "5");
+        const u15 = tvLink(row.Symbol, "15");
+        return `<span class="tv-group">
+          <a class="tv-btn" href="${u5}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">5m</a>
+          <a class="tv-btn alt" href="${u15}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">15m</a>
+        </span>`;
       }
-      const v = row[col] ?? "";
-      if (col === "Symbol") return `<span class="sym-col">${v}</span>`;
-      if (col === "Bias") {
-        const bull = String(v).toUpperCase().includes("BULL");
-        return `<span class="badge ${bull ? "b-bull" : "b-bear"}">${v}</span>`;
+      if (col === "Conviction") return convictionBadge(row);
+      const val = row[col] ?? "";
+      if (col === "Symbol") {
+        const sym = String(val).trim().toUpperCase();
+        const cnt = confMap[sym] || 1;
+        const badge = cnt > 1 ? `<span class="confluence-pill">${cnt}x SCANNER</span>` : "";
+        return `<span class="sym-name">${val}</span>${badge}`;
       }
-      if (col === "Status" || col === "Conviction") {
-        const u = String(v).toUpperCase();
-        const cls = u.includes("CONF") || u === "HIGH" ? "b-info" : "b-warn";
-        return `<span class="badge ${cls}">${v}</span>`;
+      if (col === "Scanner") return `<span class="badge b-mod">${val}</span>`;
+      if (col === "Bias" || col === "Candle" || col === "Bias / Candle") {
+        const u = String(val).toUpperCase();
+        if (u.includes("BULL") || u.includes("GREEN")) return `<span class="badge b-bull">${val}</span>`;
+        if (u.includes("BEAR") || u.includes("RED")) return `<span class="badge b-bear">${val}</span>`;
+        return `<span class="badge b-mod">${val}</span>`;
       }
-      return v;
+      if (col === "Status" || col === "Source") {
+        const u = String(val).toUpperCase();
+        const cls = (u.includes("CONF") || u.includes("EXACT") || u.includes("FULL")) ? "b-bull" : "b-low";
+        return `<span class="badge ${cls}">${val}</span>`;
+      }
+      if (typeof val === "number") {
+        if (col.includes("%")) {
+          const cls = val > 0 ? "pos" : val < 0 ? "neg" : "";
+          return `<span class="${cls}">${val > 0 ? "+" : ""}${val.toFixed(2)}%</span>`;
+        }
+        return val.toFixed(2);
+      }
+      return val;
+    }
+
+    function showInspector(row) {
+      state.selected = row;
+      const panel = document.getElementById("inspectorPanel");
+      if (!row) {
+        panel.innerHTML = `<div class="empty-msg">Click any row to inspect conviction score and scanner details.</div>`;
+        return;
+      }
+      const hidden = new Set(["TradingView", "Charts", "_scannerKey", "ConvictionTier", "ConvictionScore", "Conviction"]);
+      const pairs = Object.entries(row).filter(([k, v]) => !hidden.has(k) && v !== "" && v !== null && v !== undefined);
+      const u5 = row.TradingView || tvLink(row.Symbol, "5");
+      const u15 = tvLink(row.Symbol, "15");
+
+      panel.innerHTML = `
+        <div class="insp-top">
+          <div>
+            <div class="insp-symbol">NSE:${row.Symbol || ""}</div>
+            <div class="insp-sub">${row.Company || row.Scanner || "NSE Opening Setup"}</div>
+          </div>
+          ${convictionBadge(row)}
+        </div>
+        <div class="score-banner">
+          <span class="score-banner-label">Conviction Score</span>
+          <span class="score-banner-val">${row.ConvictionScore ?? 50} / 99</span>
+        </div>
+        <div class="kv-grid">
+          ${pairs.map(([k, v]) => `
+            <div class="kv-box">
+              <div class="kv-key">${k}</div>
+              <div class="kv-val">${v}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="insp-btns">
+          <a class="tv-btn" href="${u5}" target="_blank" rel="noopener noreferrer">Open 5m Chart</a>
+          <a class="tv-btn alt" href="${u15}" target="_blank" rel="noopener noreferrer">Open 15m Chart</a>
+        </div>
+      `;
     }
 
     function render() {
-      syncCounts();
-      const schema = SCHEMAS[activeTab];
-      const q = document.getElementById("searchBox").value.trim().toLowerCase();
-      const rows = (payload[activeTab] || []).filter(
-        (r) => !q || String(r.Symbol || "").toLowerCase().includes(q)
-      );
+      const bb = (state.data.bull_bear_pin || []).length;
+      const op = (state.data.opening_pair || []).length;
+      const vz = (state.data.volume_zscore || []).length;
+      const all = bb + op + vz;
 
-      document.getElementById("viewTitle").textContent = `${schema.title} (${rows.length})`;
-      document.getElementById("lastUpdated").textContent = `Updated: ${payload.updated_at || "N/A"}`;
-      document.getElementById("thead").innerHTML =
-        "<tr>" + schema.cols.map((c) => `<th>${c}</th>`).join("") + "</tr>";
+      document.getElementById("kpi-all").textContent = all;
+      document.getElementById("kpi-bb").textContent = bb;
+      document.getElementById("kpi-op").textContent = op;
+      document.getElementById("kpi-vz").textContent = vz;
 
-      const tbody = document.getElementById("tbody");
+      document.getElementById("pill-all").textContent = all;
+      document.getElementById("pill-bb").textContent = bb;
+      document.getElementById("pill-op").textContent = op;
+      document.getElementById("pill-vz").textContent = vz;
+
+      const cols = COLUMNS_BY_TAB[state.tab];
+      const rows = getRowsForTab(state.tab);
+      const confMap = getConfluenceMap();
+
+      document.getElementById("tableHeading").textContent = `${TITLES_BY_TAB[state.tab]} · ${rows.length} setup(s)`;
+      document.getElementById("updatedStamp").textContent = `Updated: ${state.data.updated_at || "N/A"}`;
+      document.getElementById("tableHead").innerHTML = "<tr>" + cols.map((c) => `<th>${c}</th>`).join("") + "</tr>";
+
+      const tbody = document.getElementById("tableBody");
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td class="empty-state" colspan="${schema.cols.length}">No matching setups for this scanner.</td></tr>`;
+        tbody.innerHTML = `<tr><td class="empty-msg" colspan="${cols.length}">No matching setups for this filter.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows
-        .map((row) => "<tr>" + schema.cols.map((c) => `<td>${cellHtml(c, row)}</td>`).join("") + "</tr>")
-        .join("");
+      tbody.innerHTML = "";
+      rows.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        if (state.selected && state.selected.Symbol === row.Symbol && state.selected.Scanner === row.Scanner) {
+          tr.classList.add("selected");
+        }
+        tr.innerHTML = cols.map((c) => `<td>${renderCell(c, row, confMap)}</td>`).join("");
+        tr.onclick = () => {
+          showInspector(row);
+          render();
+        };
+        tbody.appendChild(tr);
+        if (idx === 0 && !state.selected) showInspector(row);
+      });
     }
 
-    async function fetchResults() {
+    function copyWatchlist() {
+      const rows = getRowsForTab(state.tab);
+      const syms = [...new Set(rows.map((r) => `NSE:${String(r.Symbol || "").trim().toUpperCase()}`).filter(Boolean))];
+      if (!syms.length) return;
+      navigator.clipboard.writeText(syms.join(","));
+      const btn = document.getElementById("copyWatchlistBtn");
+      btn.textContent = `Copied (${syms.length})`;
+      setTimeout(() => { btn.textContent = "Copy TV Watchlist"; }, 1800);
+    }
+
+    async function fetchLatest() {
       try {
         const sep = LIVE_JSON_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${LIVE_JSON_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
-        const data = await res.json();
-        payload = data;
-        document.getElementById("feedStatus").textContent = "Live JSON Connected";
+        state.data = await res.json();
+        state.selected = null;
+        const badge = document.getElementById("statusBadge");
+        badge.classList.remove("demo");
+        document.getElementById("statusText").textContent = "Live Feed Connected";
         render();
       } catch (_) {
-        // Remains on sample data until latest_results.json is available
+        // Keeps preview payload until latest_results.json is live
       }
     }
 
@@ -498,8 +958,8 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
     });
 
     render();
-    fetchResults();
-    setInterval(fetchResults, 10000);
+    fetchLatest();
+    setInterval(fetchLatest, 10000);
   </script>
 </body>
 </html>
