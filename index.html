@@ -635,9 +635,7 @@
   </div>
 
   <script>
-    // 1. GitHub Contents API (bypasses raw.githubusercontent.com's 5-min CDN cache immediately after git push)
     const GITHUB_API_URL = "https://api.github.com/repos/JayeshJagtap11/nse-opening-scanners/contents/latest_results.json?ref=main";
-    // 2. Fallbacks if API rate limit is ever reached
     const RAW_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-opening-scanners/main/latest_results.json";
     const LOCAL_JSON_URL = "/latest_results.json";
 
@@ -680,6 +678,11 @@
     };
 
     let inFlight = false;
+    let pollTimerId = null;
+    const ACTIVE_POLL_MS = 10000;
+    const IDLE_POLL_MS = 60000;
+    const MAX_POLL_MS = 180000;
+    let backoffMs = ACTIVE_POLL_MS;
 
     function clamp(n, min, max) {
       return Math.max(min, Math.min(max, n));
@@ -967,14 +970,26 @@
       }) + " IST";
     }
 
-    async function fetchFromSources() {
+    function isScanWindowIST() {
+      const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+      const day = ist.getDay();
+      if (day === 0 || day === 6) return false;
+      const mins = ist.getHours() * 60 + ist.getMinutes();
+      return mins >= (9 * 60 + 15) && mins <= (9 * 60 + 45);
+    }
+
+    function baseDelayMs() {
+      return isScanWindowIST() ? ACTIVE_POLL_MS : IDLE_POLL_MS;
+    }
+
+    async function fetchFromSources(allowGitHubApi = false) {
       const bust = `t=${Date.now()}`;
       const sources = [
-        {
+        ...(allowGitHubApi ? [{
           label: "GitHub API",
           url: `${GITHUB_API_URL}&${bust}`,
           headers: { Accept: "application/vnd.github.raw+json" }
-        },
+        }] : []),
         {
           label: "GitHub Raw",
           url: `${RAW_JSON_URL}?${bust}`,
@@ -1005,6 +1020,19 @@
       throw new Error("All JSON feed sources failed");
     }
 
+    function scheduleNextPoll(delayMs = baseDelayMs()) {
+      if (pollTimerId !== null) {
+        clearTimeout(pollTimerId);
+        pollTimerId = null;
+      }
+      pollTimerId = setTimeout(async () => {
+        if (document.visibilityState === "visible") {
+          await fetchLatest(false);
+        }
+        scheduleNextPoll(backoffMs);
+      }, delayMs);
+    }
+
     async function fetchLatest(manual = false) {
       if (inFlight) return;
       inFlight = true;
@@ -1015,13 +1043,15 @@
       }
 
       try {
-        const { parsed, text, label } = await fetchFromSources();
+        // Use GitHub API on manual refresh (instant bypass of raw CDN cache);
+        // background polls use GitHub Raw so the 60/hr API limit is never hit.
+        const { parsed, text, label } = await fetchFromSources(manual);
+        backoffMs = baseDelayMs();
         const badge = document.getElementById("statusBadge");
         badge.classList.remove("demo");
         document.getElementById("statusText").textContent = `Live Feed Connected · Checked ${formatCheckedIST()}`;
         state.sourceLabel = label;
 
-        // Only re-render tables if JSON actually changed
         if (text !== state.lastRawText) {
           state.lastRawText = text;
           state.data = parsed;
@@ -1030,32 +1060,37 @@
           document.getElementById("updatedStamp").textContent = `Updated: ${state.data.updated_at || "N/A"} (${label})`;
         }
       } catch (_) {
-        // Keeps current data if offline or momentarily unreachable
+        backoffMs = Math.min(backoffMs * 2, MAX_POLL_MS);
+        document.getElementById("statusText").textContent = `Retrying in ${Math.round(backoffMs / 1000)}s`;
       } finally {
         inFlight = false;
         if (manual && btn) {
           btn.disabled = false;
           btn.textContent = "Refresh Now";
+          scheduleNextPoll(backoffMs);
         }
       }
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
-        e.preventDefault();
-        document.getElementById("searchBox").focus();
-      }
-    });
+    if (!window.__scannerInitialized) {
+      window.__scannerInitialized = true;
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") fetchLatest(false);
-    });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+          e.preventDefault();
+          document.getElementById("searchBox").focus();
+        }
+      });
 
-    render();
-    fetchLatest(false);
-    setInterval(() => {
-      if (document.visibilityState === "visible") fetchLatest(false);
-    }, 10000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          fetchLatest(false);
+        }
+      });
+
+      render();
+      fetchLatest(true);
+    }
   </script>
 </body>
 </html>
