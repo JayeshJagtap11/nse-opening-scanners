@@ -296,6 +296,11 @@
       border-color: var(--cyan);
     }
 
+    .btn-action:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
     /* Main Workspace */
     .grid-main {
       display: grid;
@@ -555,7 +560,7 @@
         <button class="btn-action" id="copyWatchlistBtn" onclick="copyWatchlist()">Copy TV Watchlist</button>
         <div class="status-badge demo" id="statusBadge">
           <span class="pulse-dot"></span>
-          <span id="statusText">Preview Mode (Awaiting latest_results.json)</span>
+          <span id="statusText">Connecting to Live Feed...</span>
         </div>
       </div>
     </header>
@@ -605,7 +610,7 @@
           <input id="exactOnlyChk" type="checkbox" onchange="render()" />
           Exact / Confirmed Only
         </label>
-        <button class="btn-action" onclick="fetchLatest()">Refresh Now</button>
+        <button class="btn-action" id="refreshBtn" onclick="fetchLatest(true)">Refresh Now</button>
       </div>
     </div>
 
@@ -613,7 +618,7 @@
       <section class="panel">
         <div class="panel-header">
           <span id="tableHeading">All Qualified Setups</span>
-          <span id="updatedStamp">Updated: Preview</span>
+          <span id="updatedStamp">Updated: Connecting...</span>
         </div>
         <div class="table-scroll">
           <table>
@@ -630,9 +635,12 @@
   </div>
 
   <script>
-    // Replace with your raw GitHub URL once latest_results.json is pushed:
-    // e.g. "https://raw.githubusercontent.com/<YOUR_GITHUB_USER>/<YOUR_REPO>/main/latest_results.json"
-const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-opening-scanners/main/latest_results.json";
+    // 1. GitHub Contents API (bypasses raw.githubusercontent.com's 5-min CDN cache immediately after git push)
+    const GITHUB_API_URL = "https://api.github.com/repos/JayeshJagtap11/nse-opening-scanners/contents/latest_results.json?ref=main";
+    // 2. Fallbacks if API rate limit is ever reached
+    const RAW_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-opening-scanners/main/latest_results.json";
+    const LOCAL_JSON_URL = "/latest_results.json";
+
     const SAMPLE_PAYLOAD = {
       updated_at: "2026-12-01 09:26:15 IST (Preview)",
       bull_bear_pin: [
@@ -666,8 +674,12 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
     let state = {
       tab: "all",
       data: SAMPLE_PAYLOAD,
-      selected: null
+      selectedKey: null,
+      lastRawText: "",
+      sourceLabel: "Preview"
     };
+
+    let inFlight = false;
 
     function clamp(n, min, max) {
       return Math.max(min, Math.min(max, n));
@@ -710,9 +722,11 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
 
     function enrichRow(scannerKey, row) {
       const c = computeConviction(scannerKey, row);
+      const sym = String(row.Symbol || "").trim().toUpperCase();
       return {
         ...row,
         _scannerKey: scannerKey,
+        _rowId: `${scannerKey}:${sym}`,
         ConvictionTier: c.tier,
         ConvictionScore: c.score,
         Conviction: `${c.tier} (${c.score})`
@@ -840,13 +854,13 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
     }
 
     function showInspector(row) {
-      state.selected = row;
+      state.selectedKey = row ? row._rowId : null;
       const panel = document.getElementById("inspectorPanel");
       if (!row) {
         panel.innerHTML = `<div class="empty-msg">Click any row to inspect conviction score and scanner details.</div>`;
         return;
       }
-      const hidden = new Set(["TradingView", "Charts", "_scannerKey", "ConvictionTier", "ConvictionScore", "Conviction"]);
+      const hidden = new Set(["TradingView", "Charts", "_scannerKey", "_rowId", "ConvictionTier", "ConvictionScore", "Conviction"]);
       const pairs = Object.entries(row).filter(([k, v]) => !hidden.has(k) && v !== "" && v !== null && v !== undefined);
       const u5 = row.TradingView || tvLink(row.Symbol, "5");
       const u15 = tvLink(row.Symbol, "15");
@@ -899,7 +913,7 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
       const confMap = getConfluenceMap();
 
       document.getElementById("tableHeading").textContent = `${TITLES_BY_TAB[state.tab]} · ${rows.length} setup(s)`;
-      document.getElementById("updatedStamp").textContent = `Updated: ${state.data.updated_at || "N/A"}`;
+      document.getElementById("updatedStamp").textContent = `Updated: ${state.data.updated_at || "N/A"} (${state.sourceLabel})`;
       document.getElementById("tableHead").innerHTML = "<tr>" + cols.map((c) => `<th>${c}</th>`).join("") + "</tr>";
 
       const tbody = document.getElementById("tableBody");
@@ -909,10 +923,13 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
       }
 
       tbody.innerHTML = "";
-      rows.forEach((row, idx) => {
+      let matchedSelected = null;
+
+      rows.forEach((row) => {
         const tr = document.createElement("tr");
-        if (state.selected && state.selected.Symbol === row.Symbol && state.selected.Scanner === row.Scanner) {
+        if (state.selectedKey && state.selectedKey === row._rowId) {
           tr.classList.add("selected");
+          matchedSelected = row;
         }
         tr.innerHTML = cols.map((c) => `<td>${renderCell(c, row, confMap)}</td>`).join("");
         tr.onclick = () => {
@@ -920,8 +937,14 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
           render();
         };
         tbody.appendChild(tr);
-        if (idx === 0 && !state.selected) showInspector(row);
       });
+
+      if (matchedSelected) {
+        showInspector(matchedSelected);
+      } else if (rows.length > 0) {
+        showInspector(rows[0]);
+        tbody.firstElementChild?.classList.add("selected");
+      }
     }
 
     function copyWatchlist() {
@@ -934,19 +957,86 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
       setTimeout(() => { btn.textContent = "Copy TV Watchlist"; }, 1800);
     }
 
-    async function fetchLatest() {
+    function formatCheckedIST() {
+      return new Date().toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }) + " IST";
+    }
+
+    async function fetchFromSources() {
+      const bust = `t=${Date.now()}`;
+      const sources = [
+        {
+          label: "GitHub API",
+          url: `${GITHUB_API_URL}&${bust}`,
+          headers: { Accept: "application/vnd.github.raw+json" }
+        },
+        {
+          label: "GitHub Raw",
+          url: `${RAW_JSON_URL}?${bust}`,
+          headers: {}
+        },
+        {
+          label: "Vercel Local",
+          url: `${LOCAL_JSON_URL}?${bust}`,
+          headers: {}
+        }
+      ];
+
+      for (const src of sources) {
+        try {
+          const res = await fetch(src.url, {
+            cache: "no-store",
+            headers: src.headers
+          });
+          if (!res.ok) continue;
+          const text = await res.text();
+          const parsed = JSON.parse(text);
+          return { parsed, text, label: src.label };
+        } catch (_) {
+          // Try next fallback
+        }
+      }
+
+      throw new Error("All JSON feed sources failed");
+    }
+
+    async function fetchLatest(manual = false) {
+      if (inFlight) return;
+      inFlight = true;
+      const btn = document.getElementById("refreshBtn");
+      if (manual && btn) {
+        btn.disabled = true;
+        btn.textContent = "Refreshing...";
+      }
+
       try {
-        const sep = LIVE_JSON_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${LIVE_JSON_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        state.data = await res.json();
-        state.selected = null;
+        const { parsed, text, label } = await fetchFromSources();
         const badge = document.getElementById("statusBadge");
         badge.classList.remove("demo");
-        document.getElementById("statusText").textContent = "Live Feed Connected";
-        render();
+        document.getElementById("statusText").textContent = `Live Feed Connected · Checked ${formatCheckedIST()}`;
+        state.sourceLabel = label;
+
+        // Only re-render tables if JSON actually changed
+        if (text !== state.lastRawText) {
+          state.lastRawText = text;
+          state.data = parsed;
+          render();
+        } else {
+          document.getElementById("updatedStamp").textContent = `Updated: ${state.data.updated_at || "N/A"} (${label})`;
+        }
       } catch (_) {
-        // Keeps preview payload until latest_results.json is live
+        // Keeps current data if offline or momentarily unreachable
+      } finally {
+        inFlight = false;
+        if (manual && btn) {
+          btn.disabled = false;
+          btn.textContent = "Refresh Now";
+        }
       }
     }
 
@@ -957,9 +1047,15 @@ const LIVE_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-open
       }
     });
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") fetchLatest(false);
+    });
+
     render();
-    fetchLatest();
-    setInterval(fetchLatest, 10000);
+    fetchLatest(false);
+    setInterval(() => {
+      if (document.visibilityState === "visible") fetchLatest(false);
+    }, 10000);
   </script>
 </body>
 </html>
