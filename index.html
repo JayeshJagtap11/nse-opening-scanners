@@ -29,7 +29,7 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -109,12 +109,216 @@
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
     }
 
+    .status-badge.backtest {
+      background: rgba(168, 85, 247, 0.16);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.45);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.16);
+    }
+
     .pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Backtest History Bar */
+    .history-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .history-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 520px;
+    }
+
+    .history-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-right: 4px;
+    }
+
+    .mode-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .date-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .date-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .date-pill {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .date-pill:hover {
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .date-pill.active {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .history-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .history-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Calendar Popover */
+    .cal-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 316px;
+      z-index: 40;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(10, 17, 35, 0.98);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .cal-popover.open { display: block; }
+
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 10px;
+      color: var(--muted);
+      padding: 4px 0;
+      text-transform: uppercase;
+    }
+
+    .cal-day {
+      position: relative;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .cal-day.available {
+      background: var(--surface-2);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .cal-day.available::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--cyan);
+    }
+
+    .cal-day.available:hover { border-color: var(--cyan); }
+
+    .cal-day.selected {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .cal-day:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .cal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 10.5px;
+      color: var(--muted);
     }
 
     /* Colorful KPI Cards */
@@ -222,10 +426,7 @@
       transition: all 0.15s ease;
     }
 
-    .tab-btn:hover {
-      color: #fff;
-      border-color: var(--border-strong);
-    }
+    .tab-btn:hover { color: #fff; border-color: var(--border-strong); }
 
     .tab-btn.active {
       background: linear-gradient(135deg, #2563eb, #7c3aed);
@@ -291,14 +492,14 @@
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
-    .btn-action:hover {
+    .btn-action:hover:not(:disabled) {
       transform: translateY(-1px);
       border-color: var(--cyan);
     }
 
     .btn-action:disabled {
-      opacity: 0.6;
-      cursor: wait;
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     /* Main Workspace */
@@ -362,15 +563,8 @@
       white-space: nowrap;
     }
 
-    tbody tr {
-      cursor: pointer;
-      transition: background 0.12s ease;
-    }
-
-    tbody tr:hover td {
-      background: rgba(56, 189, 248, 0.08);
-    }
-
+    tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr:hover td { background: rgba(56, 189, 248, 0.08); }
     tbody tr.selected td {
       background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), rgba(168, 85, 247, 0.14));
     }
@@ -425,10 +619,7 @@
     .pos { color: #34d399; font-weight: 700; }
     .neg { color: #fb7185; font-weight: 700; }
 
-    .tv-group {
-      display: inline-flex;
-      gap: 5px;
-    }
+    .tv-group { display: inline-flex; gap: 5px; }
 
     .tv-btn {
       display: inline-block;
@@ -463,17 +654,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .insp-symbol {
-      font-size: 19px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .insp-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .insp-symbol { font-size: 19px; font-weight: 800; color: #fff; }
+    .insp-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     .score-banner {
       display: flex;
@@ -486,67 +668,18 @@
       margin-bottom: 12px;
     }
 
-    .score-banner-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #cbd5e1;
-    }
+    .score-banner-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #cbd5e1; }
+    .score-banner-val { font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: #7dd3fc; }
 
-    .score-banner-val {
-      font-family: var(--font-mono);
-      font-size: 18px;
-      font-weight: 800;
-      color: #7dd3fc;
-    }
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .kv-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+    .kv-key { font-size: 10px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+    .kv-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: #f8fafc; word-break: break-word; }
 
-    .kv-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .insp-btns { display: flex; gap: 8px; }
+    .insp-btns a { flex: 1; text-align: center; padding: 9px 10px; font-size: 12px; }
 
-    .kv-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
-    }
-
-    .kv-key {
-      font-size: 10px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-
-    .kv-val {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #f8fafc;
-      word-break: break-word;
-    }
-
-    .insp-btns {
-      display: flex;
-      gap: 8px;
-    }
-
-    .insp-btns a {
-      flex: 1;
-      text-align: center;
-      padding: 9px 10px;
-      font-size: 12px;
-    }
-
-    .empty-msg {
-      padding: 32px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .empty-msg { padding: 32px; text-align: center; color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
@@ -554,16 +687,49 @@
     <header class="topbar">
       <div>
         <h1 class="brand-title">NSE Opening Scanners — Trade Execution Console</h1>
-        <p class="brand-sub">09:20:04 &amp; 09:25:04 IST Snapshots · Conviction Score (0–99), Z-Scores &amp; Instant TradingView Charts</p>
+        <p class="brand-sub">09:20:04 &amp; 09:25:04 IST Snapshots · Conviction Score (0–99), Calendar Backtest &amp; Instant TradingView Charts</p>
       </div>
       <div class="top-actions">
-        <button class="btn-action" id="copyWatchlistBtn" onclick="copyWatchlist()">Copy TV Watchlist</button>
+        <button class="btn-action" type="button" id="copyWatchlistBtn" onclick="copyWatchlist()">Copy TV Watchlist</button>
         <div class="status-badge demo" id="statusBadge">
           <span class="pulse-dot"></span>
           <span id="statusText">Connecting to Live Feed...</span>
         </div>
       </div>
     </header>
+
+    <!-- Backtest Date Selector + Calendar Popover -->
+    <section class="history-bar" aria-label="Backtest Date Selector">
+      <div class="history-left">
+        <span class="history-label">Backtest Dates:</span>
+        <button class="mode-btn active" type="button" id="liveModeBtn" onclick="switchToLive()">Live Feed</button>
+        <button class="btn-action" type="button" id="prevDateBtn" onclick="stepBacktestDate(1)" title="Older date">← Prev</button>
+        <select id="backtestDateSelect" class="date-select" onchange="selectBacktestDate(this.value)">
+          <option value="">Select date...</option>
+        </select>
+        <button class="btn-action" type="button" id="nextDateBtn" onclick="stepBacktestDate(-1)" title="Newer date">Next →</button>
+        <div class="date-pills" id="datePills"></div>
+      </div>
+
+      <div class="history-right">
+        <button class="btn-action" type="button" id="calToggleBtn" onclick="toggleCalendarPopover(event)">Calendar</button>
+        <input type="date" id="backtestDateInput" class="date-select" onchange="selectBacktestDate(this.value)" />
+        <div class="history-meta" id="historyMeta">Mode: LIVE · Manifest: loading...</div>
+
+        <div class="cal-popover" id="calPopover" onclick="event.stopPropagation()">
+          <div class="cal-head">
+            <button class="btn-action" type="button" onclick="shiftCalMonth(-1)">‹</button>
+            <span id="calMonthLabel"></span>
+            <button class="btn-action" type="button" onclick="shiftCalMonth(1)">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-foot">
+            <span>Cyan dot = saved scan</span>
+            <button class="mode-btn" type="button" onclick="switchToLive(); closeCalendarPopover();">Live</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="kpi-grid">
       <div class="kpi-card active" id="card-all" onclick="selectTab('all')">
@@ -590,16 +756,16 @@
 
     <div class="controls">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="all" onclick="selectTab('all')">
+        <button class="tab-btn active" type="button" data-tab="all" onclick="selectTab('all')">
           All Setups <span class="tab-pill" id="pill-all">0</span>
         </button>
-        <button class="tab-btn" data-tab="bull_bear_pin" onclick="selectTab('bull_bear_pin')">
+        <button class="tab-btn" type="button" data-tab="bull_bear_pin" onclick="selectTab('bull_bear_pin')">
           Bull → Bear Pin <span class="tab-pill" id="pill-bb">0</span>
         </button>
-        <button class="tab-btn" data-tab="opening_pair" onclick="selectTab('opening_pair')">
+        <button class="tab-btn" type="button" data-tab="opening_pair" onclick="selectTab('opening_pair')">
           Opening Pair <span class="tab-pill" id="pill-op">0</span>
         </button>
-        <button class="tab-btn" data-tab="volume_zscore" onclick="selectTab('volume_zscore')">
+        <button class="tab-btn" type="button" data-tab="volume_zscore" onclick="selectTab('volume_zscore')">
           Volume Z 9:15 <span class="tab-pill" id="pill-vz">0</span>
         </button>
       </div>
@@ -610,7 +776,7 @@
           <input id="exactOnlyChk" type="checkbox" onchange="render()" />
           Exact / Confirmed Only
         </label>
-        <button class="btn-action" id="refreshBtn" onclick="fetchLatest(true)">Refresh Now</button>
+        <button class="btn-action" type="button" id="refreshBtn" onclick="refreshCurrentMode(true)">Refresh Now</button>
       </div>
     </div>
 
@@ -635,25 +801,28 @@
   </div>
 
   <script>
-    const GITHUB_API_URL = "https://api.github.com/repos/JayeshJagtap11/nse-opening-scanners/contents/latest_results.json?ref=main";
-    const RAW_JSON_URL = "https://raw.githubusercontent.com/JayeshJagtap11/nse-opening-scanners/main/latest_results.json";
-    const LOCAL_JSON_URL = "/latest_results.json";
+    // ============================================================
+    // FILL YOUR GITHUB DETAILS HERE (only this block)
+    // ============================================================
+    const GITHUB_OWNER = "JayeshJagtap11";          // your GitHub username
+    const GITHUB_REPO = "nse-opening-scanners";           // <-- CHANGE THIS to your repository name
+    const GITHUB_BRANCH = "main";                   // branch that holds the JSON files
+    const GITHUB_LIVE_PATH = "latest_results.json"; // path of the live results file in the repo
+    const GITHUB_HISTORY_DIR = "history";           // folder with manifest.json and YYYY-MM-DD.json
+    // ============================================================
 
-    const SAMPLE_PAYLOAD = {
-      updated_at: "2026-12-01 09:26:15 IST (Preview)",
-      bull_bear_pin: [
-        { Rank: 1, Symbol: "DIXON", Company: "Dixon Technologies", "Z 9:15": 3.42, "Z 9:20": 2.85, "Z Sum": 6.27, "915 Body %": 1.18, "920 Upper Wick/Range": 0.74, Source: "CANDLE_EXACT" },
-        { Rank: 2, Symbol: "PERSISTENT", Company: "Persistent Systems", "Z 9:15": 2.91, "Z 9:20": 2.14, "Z Sum": 5.05, "915 Body %": 0.86, "920 Upper Wick/Range": 0.68, Source: "CANDLE_EXACT" }
-      ],
-      opening_pair: [
-        { Conviction: "HIGH", Symbol: "DIXON", Bias: "BULLISH", "9:15 Z": 3.42, "9:20 Z": 2.85, "9:15 Body %": 1.18, "9:20 Body %": 0.42, "Comb Body %": 1.60, Source: "SNAPSHOT_FULL" },
-        { Conviction: "MEDIUM", Symbol: "TCS", Bias: "BEARISH", "9:15 Z": 2.15, "9:20 Z": 2.40, "9:15 Body %": -0.44, "9:20 Body %": -0.52, "Comb Body %": -0.96, Source: "SNAPSHOT_FULL" }
-      ],
-      volume_zscore: [
-        { Status: "CONFIRMED", Symbol: "SAIL", "Z-Score": 4.18, Candle: "RED", "Change %": -1.25, "Gap %": -0.40 },
-        { Status: "PRELIMINARY", Symbol: "IDFCFIRSTB", "Z-Score": 3.55, Candle: "RED", "Change %": -0.92, "Gap %": -0.15 }
-      ]
-    };
+    const GITHUB_RAW_LIVE_URL = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${GITHUB_LIVE_PATH}`;
+    const GITHUB_API_LIVE_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_LIVE_PATH}?ref=${GITHUB_BRANCH}`;
+    const VERCEL_LIVE_JSON_URL = `./${GITHUB_LIVE_PATH}`;
+
+    const GITHUB_RAW_MANIFEST_URL = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${GITHUB_HISTORY_DIR}/manifest.json`;
+    const GITHUB_API_MANIFEST_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_HISTORY_DIR}/manifest.json?ref=${GITHUB_BRANCH}`;
+    const VERCEL_MANIFEST_URL = `./${GITHUB_HISTORY_DIR}/manifest.json`;
+
+    const VERCEL_HISTORY_DIR = `./${GITHUB_HISTORY_DIR}`;
+    const REPO_PLACEHOLDER = ["YOUR", "REPO", "NAME"].join("_");
+
+    const EMPTY = { updated_at: "No data loaded", bull_bear_pin: [], opening_pair: [], volume_zscore: [] };
 
     const COLUMNS_BY_TAB = {
       all: ["Scanner", "Symbol", "Conviction", "Bias / Candle", "Primary Z", "Secondary Metric", "Source", "Charts"],
@@ -670,19 +839,34 @@
     };
 
     let state = {
+      mode: "live", // "live" | "backtest"
+      selectedDate: "",
+      dates: [], // [{ date: "2026-12-24", total: 6 }]
       tab: "all",
-      data: SAMPLE_PAYLOAD,
+      data: EMPTY,
       selectedKey: null,
-      lastRawText: "",
-      sourceLabel: "Preview"
+      sourceLabel: "Waiting"
     };
 
+    const snapshotCache = new Map();
+    let calCursor = new Date();
     let inFlight = false;
     let pollTimerId = null;
     const ACTIVE_POLL_MS = 10000;
     const IDLE_POLL_MS = 60000;
     const MAX_POLL_MS = 180000;
-    let backoffMs = ACTIVE_POLL_MS;
+    let viewSeq = 0; // changes whenever you switch date or go back to live
+    let failCount = 0;
+    let lastLiveText = "";
+    let lastLiveData = EMPTY;
+
+    function escapeHtml(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function clamp(n, min, max) {
       return Math.max(min, Math.min(max, n));
@@ -814,7 +998,7 @@
       const tier = row.ConvictionTier || "MEDIUM";
       const score = row.ConvictionScore ?? 50;
       const cls = tier === "HIGH" ? "b-high" : tier === "MEDIUM" ? "b-med" : "b-low";
-      return `<span class="badge ${cls}">${tier} <span class="score-num">${score}</span></span>`;
+      return `<span class="badge ${cls}">${escapeHtml(tier)} <span class="score-num">${escapeHtml(score)}</span></span>`;
     }
 
     function renderCell(col, row, confMap) {
@@ -822,8 +1006,8 @@
         const u5 = row.TradingView || tvLink(row.Symbol, "5");
         const u15 = tvLink(row.Symbol, "15");
         return `<span class="tv-group">
-          <a class="tv-btn" href="${u5}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">5m</a>
-          <a class="tv-btn alt" href="${u15}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">15m</a>
+          <a class="tv-btn" href="${escapeHtml(u5)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">5m</a>
+          <a class="tv-btn alt" href="${escapeHtml(u15)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">15m</a>
         </span>`;
       }
       if (col === "Conviction") return convictionBadge(row);
@@ -832,19 +1016,19 @@
         const sym = String(val).trim().toUpperCase();
         const cnt = confMap[sym] || 1;
         const badge = cnt > 1 ? `<span class="confluence-pill">${cnt}x SCANNER</span>` : "";
-        return `<span class="sym-name">${val}</span>${badge}`;
+        return `<span class="sym-name">${escapeHtml(val)}</span>${badge}`;
       }
-      if (col === "Scanner") return `<span class="badge b-mod">${val}</span>`;
+      if (col === "Scanner") return `<span class="badge b-mod">${escapeHtml(val)}</span>`;
       if (col === "Bias" || col === "Candle" || col === "Bias / Candle") {
         const u = String(val).toUpperCase();
-        if (u.includes("BULL") || u.includes("GREEN")) return `<span class="badge b-bull">${val}</span>`;
-        if (u.includes("BEAR") || u.includes("RED")) return `<span class="badge b-bear">${val}</span>`;
-        return `<span class="badge b-mod">${val}</span>`;
+        if (u.includes("BULL") || u.includes("GREEN")) return `<span class="badge b-bull">${escapeHtml(val)}</span>`;
+        if (u.includes("BEAR") || u.includes("RED")) return `<span class="badge b-bear">${escapeHtml(val)}</span>`;
+        return `<span class="badge b-mod">${escapeHtml(val)}</span>`;
       }
       if (col === "Status" || col === "Source") {
         const u = String(val).toUpperCase();
         const cls = (u.includes("CONF") || u.includes("EXACT") || u.includes("FULL")) ? "b-bull" : "b-low";
-        return `<span class="badge ${cls}">${val}</span>`;
+        return `<span class="badge ${cls}">${escapeHtml(val)}</span>`;
       }
       if (typeof val === "number") {
         if (col.includes("%")) {
@@ -853,7 +1037,7 @@
         }
         return val.toFixed(2);
       }
-      return val;
+      return escapeHtml(val);
     }
 
     function showInspector(row) {
@@ -871,28 +1055,153 @@
       panel.innerHTML = `
         <div class="insp-top">
           <div>
-            <div class="insp-symbol">NSE:${row.Symbol || ""}</div>
-            <div class="insp-sub">${row.Company || row.Scanner || "NSE Opening Setup"}</div>
+            <div class="insp-symbol">NSE:${escapeHtml(row.Symbol || "")}</div>
+            <div class="insp-sub">${escapeHtml(row.Company || row.Scanner || "NSE Opening Setup")}</div>
           </div>
           ${convictionBadge(row)}
         </div>
         <div class="score-banner">
           <span class="score-banner-label">Conviction Score</span>
-          <span class="score-banner-val">${row.ConvictionScore ?? 50} / 99</span>
+          <span class="score-banner-val">${escapeHtml(row.ConvictionScore ?? 50)} / 99</span>
         </div>
         <div class="kv-grid">
           ${pairs.map(([k, v]) => `
             <div class="kv-box">
-              <div class="kv-key">${k}</div>
-              <div class="kv-val">${v}</div>
+              <div class="kv-key">${escapeHtml(k)}</div>
+              <div class="kv-val">${escapeHtml(v)}</div>
             </div>
           `).join("")}
         </div>
         <div class="insp-btns">
-          <a class="tv-btn" href="${u5}" target="_blank" rel="noopener noreferrer">Open 5m Chart</a>
-          <a class="tv-btn alt" href="${u15}" target="_blank" rel="noopener noreferrer">Open 15m Chart</a>
+          <a class="tv-btn" href="${escapeHtml(u5)}" target="_blank" rel="noopener noreferrer">Open 5m Chart</a>
+          <a class="tv-btn alt" href="${escapeHtml(u15)}" target="_blank" rel="noopener noreferrer">Open 15m Chart</a>
         </div>
       `;
+    }
+
+    function getDateMetaMap() {
+      const map = new Map();
+      for (const item of state.dates) {
+        if (typeof item === "string") map.set(item, { date: item });
+        else if (item?.date) map.set(item.date, item);
+      }
+      return map;
+    }
+
+    function syncDateInputs() {
+      const dateInput = document.getElementById("backtestDateInput");
+      const dateStrings = state.dates.map((d) => (typeof d === "string" ? d : d.date)).sort();
+      if (dateStrings.length) {
+        dateInput.min = dateStrings[0];
+        dateInput.max = dateStrings[dateStrings.length - 1];
+      }
+      dateInput.value = state.mode === "backtest" ? state.selectedDate : "";
+    }
+
+    function closeCalendarPopover() {
+      document.getElementById("calPopover")?.classList.remove("open");
+    }
+
+    function toggleCalendarPopover(e) {
+      e?.stopPropagation();
+      const pop = document.getElementById("calPopover");
+      const willOpen = !pop.classList.contains("open");
+      if (willOpen) {
+        const firstItem = state.dates[0];
+        const anchor = state.selectedDate || (typeof firstItem === "string" ? firstItem : firstItem?.date);
+        if (anchor) {
+          const [y, m] = anchor.split("-").map(Number);
+          calCursor = new Date(y, (m || 1) - 1, 1);
+        }
+        renderCalendarPopover();
+      }
+      pop.classList.toggle("open", willOpen);
+    }
+
+    function shiftCalMonth(delta) {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderCalendarPopover();
+    }
+
+    function renderCalendarPopover() {
+      const grid = document.getElementById("calGrid");
+      const label = document.getElementById("calMonthLabel");
+      const year = calCursor.getFullYear();
+      const month = calCursor.getMonth();
+      const metaMap = getDateMetaMap();
+
+      label.textContent = new Date(year, month, 1).toLocaleDateString("en-IN", {
+        month: "long",
+        year: "numeric"
+      });
+
+      const dows = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const info = metaMap.get(iso);
+        const available = Boolean(info);
+        const selected = state.mode === "backtest" && state.selectedDate === iso;
+        const title = available
+          ? `${iso} — ${info.total ?? "Snapshot"} setup(s)`
+          : `${iso} — No snapshot`;
+        html += `<button type="button" class="cal-day${available ? " available" : ""}${selected ? " selected" : ""}" ${available ? "" : "disabled"} title="${escapeHtml(title)}" onclick="pickCalendarDate('${iso}')">${day}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    async function pickCalendarDate(iso) {
+      closeCalendarPopover();
+      await selectBacktestDate(iso);
+    }
+
+    function renderHistoryControls() {
+      const sel = document.getElementById("backtestDateSelect");
+      const pills = document.getElementById("datePills");
+      const liveBtn = document.getElementById("liveModeBtn");
+      const meta = document.getElementById("historyMeta");
+
+      liveBtn.classList.toggle("active", state.mode === "live");
+
+      const dateStrings = state.dates.map((d) => (typeof d === "string" ? d : d.date));
+      sel.innerHTML = `<option value="">Select date...</option>` + dateStrings.map((d) => {
+        const selected = state.mode === "backtest" && state.selectedDate === d ? " selected" : "";
+        return `<option value="${escapeHtml(d)}"${selected}>${escapeHtml(d)}</option>`;
+      }).join("");
+
+      const recent = state.dates.slice(0, 6);
+      pills.innerHTML = recent.map((item) => {
+        const d = typeof item === "string" ? item : item.date;
+        const cnt = typeof item === "object" && item.total != null ? ` (${item.total})` : "";
+        const active = state.mode === "backtest" && state.selectedDate === d ? " active" : "";
+        return `<button class="date-pill${active}" type="button" onclick="selectBacktestDate('${escapeHtml(d)}')">${escapeHtml(d)}${escapeHtml(cnt)}</button>`;
+      }).join("");
+
+      const idx = dateStrings.indexOf(state.selectedDate);
+      document.getElementById("prevDateBtn").disabled = state.mode !== "backtest" || idx === -1 || idx >= dateStrings.length - 1;
+      document.getElementById("nextDateBtn").disabled = state.mode !== "backtest" || idx <= 0;
+
+      syncDateInputs();
+      if (document.getElementById("calPopover")?.classList.contains("open")) {
+        renderCalendarPopover();
+      }
+
+      if (state.mode === "backtest") {
+        meta.textContent = `Mode: BACKTEST (${state.selectedDate}) · ${dateStrings.length} date(s)`;
+      } else {
+        meta.textContent = `Mode: LIVE · ${dateStrings.length} backtest date(s)`;
+      }
+    }
+
+    function setStatusBadge(kind, text) {
+      const badge = document.getElementById("statusBadge");
+      badge.className = `status-badge ${kind}`;
+      document.getElementById("statusText").textContent = text;
     }
 
     function render() {
@@ -915,13 +1224,16 @@
       const rows = getRowsForTab(state.tab);
       const confMap = getConfluenceMap();
 
-      document.getElementById("tableHeading").textContent = `${TITLES_BY_TAB[state.tab]} · ${rows.length} setup(s)`;
+      const modePrefix = state.mode === "backtest" ? `[Backtest ${state.selectedDate}] ` : "";
+      document.getElementById("tableHeading").textContent = `${modePrefix}${TITLES_BY_TAB[state.tab]} · ${rows.length} setup(s)`;
       document.getElementById("updatedStamp").textContent = `Updated: ${state.data.updated_at || "N/A"} (${state.sourceLabel})`;
-      document.getElementById("tableHead").innerHTML = "<tr>" + cols.map((c) => `<th>${c}</th>`).join("") + "</tr>";
+      document.getElementById("tableHead").innerHTML = "<tr>" + cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("") + "</tr>";
 
       const tbody = document.getElementById("tableBody");
       if (!rows.length) {
         tbody.innerHTML = `<tr><td class="empty-msg" colspan="${cols.length}">No matching setups for this filter.</td></tr>`;
+        showInspector(null);
+        renderHistoryControls();
         return;
       }
 
@@ -948,6 +1260,192 @@
         showInspector(rows[0]);
         tbody.firstElementChild?.classList.add("selected");
       }
+
+      renderHistoryControls();
+    }
+
+    async function fetchJsonWithCandidates(candidates) {
+      const ts = Date.now();
+      for (const c of candidates) {
+        if (!c.url || c.url.includes(REPO_PLACEHOLDER)) continue;
+        try {
+          const sep = c.url.includes("?") ? "&" : "?";
+          const res = await fetch(`${c.url}${sep}t=${ts}`, {
+            cache: "no-store",
+            headers: c.headers || {}
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          return { data, label: c.label };
+        } catch (_) {
+          // Try next candidate
+        }
+      }
+      throw new Error("All candidates failed");
+    }
+
+    async function loadManifest() {
+      try {
+        const { data: manifest } = await fetchJsonWithCandidates([
+          { url: GITHUB_RAW_MANIFEST_URL, label: "GitHub Raw" },
+          { url: GITHUB_API_MANIFEST_URL, label: "GitHub API", headers: { Accept: "application/vnd.github.raw+json" } },
+          { url: VERCEL_MANIFEST_URL, label: "Vercel Static" }
+        ]);
+        const rawDates = Array.isArray(manifest) ? manifest : (manifest.dates || []);
+        state.dates = rawDates.sort((a, b) => {
+          const da = typeof a === "string" ? a : a.date;
+          const db = typeof b === "string" ? b : b.date;
+          return db.localeCompare(da);
+        });
+      } catch (_) {
+        // Keep the dates already loaded; never invent history.
+      }
+      renderHistoryControls();
+    }
+
+    async function selectBacktestDate(dateStr) {
+      if (!dateStr) return;
+      const seq = ++viewSeq;
+      state.mode = "backtest";
+      state.selectedDate = dateStr;
+      stopPolling();
+
+      let payload = snapshotCache.get(dateStr);
+      let label = "Backtest Cache";
+
+      if (!payload) {
+        state.data = { ...EMPTY, updated_at: "Loading..." };
+        state.sourceLabel = dateStr;
+        setStatusBadge("backtest", `Loading ${dateStr}...`);
+        render();
+
+        const file = `${GITHUB_HISTORY_DIR}/${encodeURIComponent(dateStr)}.json`;
+        try {
+          const res = await fetchJsonWithCandidates([
+            { url: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${file}`, label: "GitHub Raw" },
+            { url: `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${file}?ref=${GITHUB_BRANCH}`, label: "GitHub API", headers: { Accept: "application/vnd.github.raw+json" } },
+            { url: `${VERCEL_HISTORY_DIR}/${encodeURIComponent(dateStr)}.json`, label: "Vercel Static" }
+          ]);
+          payload = res.data;
+          label = res.label;
+          if (seq === viewSeq) snapshotCache.set(dateStr, payload);
+        } catch (_) {
+          label = "Missing";
+        }
+      }
+
+      if (seq !== viewSeq) return; // you have already moved to another view
+      state.data = payload || { ...EMPTY, updated_at: "No snapshot found" };
+      state.sourceLabel = `${label} · ${dateStr}`;
+      setStatusBadge(payload ? "backtest" : "demo", payload ? `Backtest: ${dateStr}` : `No Data: ${dateStr}`);
+      render();
+    }
+
+    async function switchToLive() {
+      viewSeq++;
+      inFlight = false;
+      state.mode = "live";
+      state.selectedDate = "";
+      state.data = lastLiveData;
+      state.sourceLabel = "Last live data";
+      setStatusBadge("demo", "Connecting to Live Feed...");
+      render();
+      await fetchLatest(true);
+      scheduleNextPoll();
+    }
+
+    function stepBacktestDate(delta) {
+      const dateStrings = state.dates.map((d) => (typeof d === "string" ? d : d.date));
+      const idx = dateStrings.indexOf(state.selectedDate);
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < dateStrings.length) {
+        selectBacktestDate(dateStrings[nextIdx]);
+      }
+    }
+
+    function formatCheckedIST() {
+      return new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false }) + " IST";
+    }
+
+    async function fetchLatest(manual = false) {
+      if (state.mode !== "live" || inFlight) return;
+      inFlight = true;
+      const seq = viewSeq;
+      const btn = document.getElementById("refreshBtn");
+      if (manual) {
+        btn.disabled = true;
+        btn.textContent = "Refreshing...";
+      }
+
+      const raw = { url: GITHUB_RAW_LIVE_URL, label: "GitHub Raw" };
+      const api = { url: GITHUB_API_LIVE_URL, label: "GitHub API", headers: { Accept: "application/vnd.github.raw+json" } };
+      const vercel = { url: VERCEL_LIVE_JSON_URL, label: "Vercel Static" };
+
+      try {
+        // API first only on manual refresh, to protect its 60 requests/hour limit
+        const { data, label } = await fetchJsonWithCandidates(manual ? [api, raw, vercel] : [raw, vercel]);
+        if (seq !== viewSeq) return;
+        failCount = 0;
+        setStatusBadge("", `Live (${label}) · Checked ${formatCheckedIST()}`);
+        state.sourceLabel = label;
+
+        const text = JSON.stringify(data);
+        if (text !== lastLiveText) {
+          lastLiveText = text;
+          lastLiveData = data;
+          state.data = data;
+          render();
+        } else {
+          document.getElementById("updatedStamp").textContent = `Updated: ${state.data.updated_at || "N/A"} (${label})`;
+        }
+      } catch (_) {
+        if (seq !== viewSeq) return;
+        failCount++;
+        setStatusBadge("demo", lastLiveText ? "Feed error · showing last data" : "Feed unavailable · retrying");
+      } finally {
+        if (seq === viewSeq) inFlight = false;
+        if (manual) {
+          btn.disabled = false;
+          btn.textContent = "Refresh Now";
+        }
+      }
+    }
+
+    async function refreshCurrentMode(manual = false) {
+      await loadManifest();
+      if (state.mode === "backtest" && state.selectedDate) {
+        snapshotCache.delete(state.selectedDate);
+        await selectBacktestDate(state.selectedDate);
+      } else {
+        await fetchLatest(manual);
+        scheduleNextPoll();
+      }
+    }
+
+    function stopPolling() {
+      if (pollTimerId) {
+        clearTimeout(pollTimerId);
+        pollTimerId = null;
+      }
+    }
+
+    function isScanWindowIST() {
+      const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+      const day = ist.getDay();
+      if (day === 0 || day === 6) return false;
+      const mins = ist.getHours() * 60 + ist.getMinutes();
+      return mins >= (9 * 60 + 15) && mins <= (9 * 60 + 45);
+    }
+
+    function scheduleNextPoll() {
+      stopPolling();
+      if (state.mode !== "live") return;
+      const base = isScanWindowIST() ? ACTIVE_POLL_MS : IDLE_POLL_MS;
+      const delay = Math.min(base * 2 ** failCount, MAX_POLL_MS);
+      pollTimerId = setTimeout(async () => {
+        if (document.visibilityState === "visible") await fetchLatest(false);
+        scheduleNextPoll();
+      }, delay);
     }
 
     function copyWatchlist() {
@@ -960,137 +1458,26 @@
       setTimeout(() => { btn.textContent = "Copy TV Watchlist"; }, 1800);
     }
 
-    function formatCheckedIST() {
-      return new Date().toLocaleTimeString("en-IN", {
-        timeZone: "Asia/Kolkata",
-        hour12: false,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      }) + " IST";
-    }
+    document.addEventListener("click", () => closeCalendarPopover());
 
-    function isScanWindowIST() {
-      const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-      const day = ist.getDay();
-      if (day === 0 || day === 6) return false;
-      const mins = ist.getHours() * 60 + ist.getMinutes();
-      return mins >= (9 * 60 + 15) && mins <= (9 * 60 + 45);
-    }
-
-    function baseDelayMs() {
-      return isScanWindowIST() ? ACTIVE_POLL_MS : IDLE_POLL_MS;
-    }
-
-    async function fetchFromSources(allowGitHubApi = false) {
-      const bust = `t=${Date.now()}`;
-      const sources = [
-        ...(allowGitHubApi ? [{
-          label: "GitHub API",
-          url: `${GITHUB_API_URL}&${bust}`,
-          headers: { Accept: "application/vnd.github.raw+json" }
-        }] : []),
-        {
-          label: "GitHub Raw",
-          url: `${RAW_JSON_URL}?${bust}`,
-          headers: {}
-        },
-        {
-          label: "Vercel Local",
-          url: `${LOCAL_JSON_URL}?${bust}`,
-          headers: {}
-        }
-      ];
-
-      for (const src of sources) {
-        try {
-          const res = await fetch(src.url, {
-            cache: "no-store",
-            headers: src.headers
-          });
-          if (!res.ok) continue;
-          const text = await res.text();
-          const parsed = JSON.parse(text);
-          return { parsed, text, label: src.label };
-        } catch (_) {
-          // Try next fallback
-        }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeCalendarPopover();
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+        e.preventDefault();
+        document.getElementById("searchBox").focus();
       }
+    });
 
-      throw new Error("All JSON feed sources failed");
-    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") fetchLatest(false);
+    });
 
-    function scheduleNextPoll(delayMs = baseDelayMs()) {
-      if (pollTimerId !== null) {
-        clearTimeout(pollTimerId);
-        pollTimerId = null;
-      }
-      pollTimerId = setTimeout(async () => {
-        if (document.visibilityState === "visible") {
-          await fetchLatest(false);
-        }
-        scheduleNextPoll(backoffMs);
-      }, delayMs);
-    }
-
-    async function fetchLatest(manual = false) {
-      if (inFlight) return;
-      inFlight = true;
-      const btn = document.getElementById("refreshBtn");
-      if (manual && btn) {
-        btn.disabled = true;
-        btn.textContent = "Refreshing...";
-      }
-
-      try {
-        // Use GitHub API on manual refresh (instant bypass of raw CDN cache);
-        // background polls use GitHub Raw so the 60/hr API limit is never hit.
-        const { parsed, text, label } = await fetchFromSources(manual);
-        backoffMs = baseDelayMs();
-        const badge = document.getElementById("statusBadge");
-        badge.classList.remove("demo");
-        document.getElementById("statusText").textContent = `Live Feed Connected · Checked ${formatCheckedIST()}`;
-        state.sourceLabel = label;
-
-        if (text !== state.lastRawText) {
-          state.lastRawText = text;
-          state.data = parsed;
-          render();
-        } else {
-          document.getElementById("updatedStamp").textContent = `Updated: ${state.data.updated_at || "N/A"} (${label})`;
-        }
-      } catch (_) {
-        backoffMs = Math.min(backoffMs * 2, MAX_POLL_MS);
-        document.getElementById("statusText").textContent = `Retrying in ${Math.round(backoffMs / 1000)}s`;
-      } finally {
-        inFlight = false;
-        if (manual && btn) {
-          btn.disabled = false;
-          btn.textContent = "Refresh Now";
-          scheduleNextPoll(backoffMs);
-        }
-      }
-    }
-
-    if (!window.__scannerInitialized) {
-      window.__scannerInitialized = true;
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
-          e.preventDefault();
-          document.getElementById("searchBox").focus();
-        }
-      });
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
-          fetchLatest(false);
-        }
-      });
-
+    (async function init() {
       render();
-      fetchLatest(true);
-    }
+      await loadManifest();
+      await fetchLatest(true);
+      scheduleNextPoll();
+    })();
   </script>
 </body>
 </html>
