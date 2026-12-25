@@ -1,0 +1,10 @@
+*.log
+logs/
+__pycache__/
+*.pyc
+.env
+*.csv
+*.xlsx
+*.json
+!latest_results.json
+!history/*.json
